@@ -1,2 +1,0 @@
-# BaerPlugin
-Plugin For Minecraft
