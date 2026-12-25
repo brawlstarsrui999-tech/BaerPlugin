@@ -127,12 +127,12 @@ public class ShopGUI implements Listener {
         }
 
         // ---- КНОПКИ КАТЕГОРИЙ ----
-        inv.setItem(SLOT_CAT_ORE,      makeCategoryButton("⛏ Руда",         Material.DIAMOND_ORE,       state.category.equals("Руда")));
-        inv.setItem(SLOT_CAT_BUILD,    makeCategoryButton("🧱 Строительство", Material.BRICKS,            state.category.equals("Строительство")));
-        inv.setItem(SLOT_CAT_MOB_LOOT, makeCategoryButton("⚔ Лут с мобов",   Material.ROTTEN_FLESH,      state.category.equals("Лут с мобов")));
-        inv.setItem(SLOT_CAT_FARM,     makeCategoryButton("🌾 Фермерство",    Material.WHEAT,             state.category.equals("Фермерство")));
-        inv.setItem(SLOT_CAT_FOOD,     makeCategoryButton("🍖 Еда",           Material.COOKED_BEEF,       state.category.equals("Еда")));
-        inv.setItem(SLOT_CAT_MOBS,     makeCategoryButton("🥚 Мобы",          Material.ZOMBIE_SPAWN_EGG,  state.category.equals("Мобы")));
+        inv.setItem(SLOT_CAT_ORE,      makeCategoryButton("⛏ Руда",         Material.DIAMOND_ORE, "ore",       state.category.equals("Руда")));
+        inv.setItem(SLOT_CAT_BUILD,    makeCategoryButton("🧱 Строительство", Material.BRICKS, "build",            state.category.equals("Строительство")));
+        inv.setItem(SLOT_CAT_MOB_LOOT, makeCategoryButton("⚔ Лут с мобов",   Material.ROTTEN_FLESH, "loot",      state.category.equals("Лут с мобов")));
+        inv.setItem(SLOT_CAT_FARM,     makeCategoryButton("🌾 Фермерство",    Material.WHEAT, "farm",             state.category.equals("Фермерство")));
+        inv.setItem(SLOT_CAT_FOOD,     makeCategoryButton("🍖 Еда",           Material.COOKED_BEEF, "food",       state.category.equals("Еда")));
+        inv.setItem(SLOT_CAT_MOBS,     makeCategoryButton("🥚 Мобы",          Material.ZOMBIE_SPAWN_EGG, "mobs",  state.category.equals("Мобы")));
 
         // ---- ИНФОРМАЦИОННАЯ КНОПКА ----
         Economy economy = plugin.getEconomy();
@@ -143,16 +143,16 @@ public class ShopGUI implements Listener {
         // ---- ПАГИНАЦИЯ ----
         int maxPages = Math.max(1, (int) Math.ceil((double) items.size() / ITEM_SLOTS.length));
         if (state.page > 0) {
-            inv.setItem(SLOT_PREV_PAGE, makeNavButton(Material.SPECTRAL_ARROW,
+            inv.setItem(SLOT_PREV_PAGE, makeNavButton("prev",
                     "§b« Назад", "§7Страница §f" + state.page + " §7из §f" + maxPages));
         } else {
-            inv.setItem(SLOT_PREV_PAGE, gray);
+            inv.setItem(SLOT_PREV_PAGE, button(Material.GRAY_DYE, "§8« Назад", List.of(txt("§7Нет страницы")), "prev_disabled"));
         }
         if (state.page < maxPages - 1) {
-            inv.setItem(SLOT_NEXT_PAGE, makeNavButton(Material.SPECTRAL_ARROW,
+            inv.setItem(SLOT_NEXT_PAGE, makeNavButton("next",
                     "§bВперёд »", "§7Страница §f" + (state.page + 2) + " §7из §f" + maxPages));
         } else {
-            inv.setItem(SLOT_NEXT_PAGE, gray);
+            inv.setItem(SLOT_NEXT_PAGE, button(Material.GRAY_DYE, "§8Вперёд »", List.of(txt("§7Нет страницы")), "next_disabled"));
         }
 
         return inv;
@@ -451,17 +451,16 @@ public class ShopGUI implements Listener {
         return sb.toString();
     }
 
-    private ItemStack makeCategoryButton(String name, Material mat, boolean active) {
-        Material display = active ? Material.LIME_STAINED_GLASS_PANE : mat;
+    private ItemStack makeCategoryButton(String name, Material mat, String id, boolean active) {
         List<Component> lore = new ArrayList<>();
         lore.add(Component.empty());
         lore.add(active ? txt(" §a§l► Выбранная категория") : txt(" §7Нажмите, чтобы перейти"));
         lore.add(Component.empty());
-        return makeItemWithLore(display, (active ? "§a§l► §r" : "§7") + name, lore);
+        return button(mat, (active ? "§a§l► §r" : "§7") + name, lore, id + (active ? "_active" : ""));
     }
 
-    private ItemStack makeNavButton(Material mat, String name, String hint) {
-        return makeItemWithLore(mat, name, List.of(Component.empty(), txt(" " + hint), Component.empty()));
+    private ItemStack makeNavButton(String id, String name, String hint) {
+        return button(Material.SPECTRAL_ARROW, name, List.of(Component.empty(), txt(" " + hint), Component.empty()), id);
     }
 
     private ItemStack makeInfoButton(String balance, String resetTime) {
@@ -476,7 +475,14 @@ public class ShopGUI implements Listener {
         lore.add(txt(" §7Автор: Ruin4ik"));
         lore.add(txt(" §d✦ Специально для TwixRPG"));
         lore.add(Component.empty());
-        return makeItemWithLore(Material.CLOCK, "§e§l✦ Информация", lore);
+        return button(Material.CLOCK, "§e§l✦ Информация", lore, "info");
+    }
+
+    // Only navigation items use the pack. Product icons retain their original materials.
+    private ItemStack button(Material mat, String name, List<Component> lore, String id) {
+        ItemStack item = makeItemWithLore(mat, name, lore);
+        item.editMeta(meta -> meta.setItemModel(new NamespacedKey("buyerplugin", "menu/" + id)));
+        return item;
     }
 
     private ItemStack makeDecorPane(Material mat, String name) {
